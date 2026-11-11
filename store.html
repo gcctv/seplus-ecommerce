@@ -1927,9 +1927,21 @@ async function resolveActiveCartStorageKey(userOverride = undefined) {
     let activeUser = userOverride;
 
     if (activeUser === undefined) {
-        const { data, error } = await supabaseClient.auth.getUser();
-        if (error) throw error;
-        activeUser = data?.user || null;
+        // Cart separation is a browser-local convenience, not an authorization check.
+        // getSession() returns session:null normally when a visitor is signed out.
+        // The actual Supabase queries and RLS policies remain responsible for security.
+        try {
+            const { data, error } = await supabaseClient.auth.getSession();
+            if (error) {
+                console.warn("Could not read the current Supabase session for the cart; using the guest cart.", error);
+                activeUser = null;
+            } else {
+                activeUser = data?.session?.user || null;
+            }
+        } catch (error) {
+            console.warn("Could not read the current Supabase session for the cart; using the guest cart.", error);
+            activeUser = null;
+        }
     }
 
     if (!activeUser?.id) return GLOBALLIX_GUEST_CART_KEY;
