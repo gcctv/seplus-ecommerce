@@ -337,12 +337,16 @@ async function routeUser(user){
         return;
 
     }
+    // Continue a pending Buy Now checkout after successful customer login.
+    const pendingBuyNowDestination = localStorage.getItem("globallix_buy_now_pending");
+    if (pendingBuyNowDestination === "checkout.html") {
+        localStorage.removeItem("globallix_buy_now_pending");
+        window.location.href = "checkout.html";
+        return;
+    }
 
-
-
-    // Normal customers continue to the existing e-commerce store.
-
-    window.location.href="store.html";
+    // Normal customers continue to the existing e-commerce store.
+    window.location.href="store.html";
 
 }
 
