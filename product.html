@@ -92,6 +92,7 @@
             font-size: 32px;
         }
 
+.gst-inclusive-note{margin:-8px 0 12px;color:#16803c;font-size:13px;font-weight:600;}
         .product-info #product-price {
             font-size: 28px;
             font-weight: bold;
@@ -390,7 +391,187 @@
             .review-date { margin-left:0; }
         }
 
-    </style>
+
+        /* Professional product page layout - clean single source of layout rules */
+        .product-details {
+            display: grid;
+            grid-template-columns: minmax(0, 6fr) minmax(0, 7.5fr) minmax(250px, 4fr);
+            align-items: start;
+            gap: 24px;
+            width: min( calc(100% - 40px), 1600px );
+            max-width: 1600px;
+            margin: 24px auto;
+            padding: 26px;
+            box-sizing: border-box;
+            position: relative;
+            overflow: visible;
+            isolation: isolate;
+        }
+        .product-gallery, .product-info, .purchase-panel { min-width: 0; box-sizing: border-box; }
+        .product-gallery {
+            position: sticky; top: 18px; align-self: start; z-index: 5;
+            background: #fff; padding-right: 18px;
+            max-height: calc(100vh - 36px); overflow: visible;
+        }
+        .product-image { height: clamp(360px, 58vh, 520px); border: 0; border-radius: 0; background: transparent; overflow: visible; }
+        .product-image img { border: 0; border-radius: 0; object-fit: contain; max-width: 100%; }
+        .product-image { cursor: zoom-in; }
+        .product-zoom-modal { display:none; position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,.28); align-items:center; justify-content:center; padding:20px; box-sizing:border-box; }
+        .product-zoom-modal.open { display:flex; }
+        .product-zoom-frame { position:relative; display:flex; align-items:center; justify-content:center; max-width:92vw; max-height:92vh; padding:48px 14px 14px; box-sizing:border-box; background:#fff; border:1px solid #e2e8f0; border-radius:14px; box-shadow:0 12px 36px rgba(0,0,0,.18); }
+        .product-zoom-frame img { display:block; width:auto; height:auto; max-width:88vw; max-height:82vh; object-fit:contain; border-radius:6px; }
+        .product-zoom-close { position:absolute; top:10px; right:10px; width:40px; height:40px; border:1px solid #d1d5db; border-radius:50%; background:#fff; color:#1f2937; font-size:28px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+        @media(max-width:600px){ .product-zoom-modal{padding:10px;} .product-zoom-frame{max-width:96vw;max-height:96vh;padding:44px 8px 8px;} .product-zoom-frame img{max-width:92vw;max-height:86vh;} }
+        .product-thumbnails { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+        .product-info { position: relative; z-index: 1; background: transparent; }
+        .product-info h1 { font-size: clamp(24px, 1.65vw, 30px); line-height: 1.25; margin: 0 0 10px; }
+        .product-info #product-price { font-size: clamp(26px, 1.6vw, 30px); margin: 12px 0 14px; }
+        .product-info p { margin: 8px 0; line-height: 1.5; }
+        .product-info h3 { margin: 18px 0 8px; }
+        .product-info li { margin-bottom: 4px; }
+        .product-highlights { margin-top: 12px; padding: 12px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; }
+        .product-highlights h3 { margin: 0 0 7px; font-size: 18px; }
+        .product-highlights ul { margin: 0; padding-left: 22px; line-height: 1.5; }
+        .quantity-control { display:flex; align-items:center; gap:8px; margin:0 0 14px; }
+        .quantity-control label { font-size:13px; font-weight:700; color:#475569; white-space:nowrap; }
+        .quantity-control button { width:38px; height:38px; border:1px solid #cbd5e1; border-radius:9px; background:#f8fafc; color:#1e293b; font-size:20px; font-weight:700; cursor:pointer; }
+        .quantity-control input { min-width:0; flex:1; height:38px; border:1px solid #cbd5e1; border-radius:9px; text-align:center; font-size:15px; font-weight:700; color:#0f172a; }
+        .quantity-control button:hover { background:#eaf2ff; border-color:#93c5fd; }
+        .purchase-panel {
+            position: sticky; top: 18px; align-self: start; z-index: 6;
+            width: 100%; margin: 0; padding: 18px;
+            border: 1px solid #d7e0eb; border-radius: 16px; background: #ffffff;
+            box-shadow: 0 10px 28px rgba(15,23,42,.08);
+        }
+        .purchase-panel h3 {
+            display: flex; align-items: center; gap: 8px;
+            margin: 0 0 14px; padding: 0 0 12px;
+            border-bottom: 1px solid #e6edf5; color: #334155;
+            font-size: 15px; font-weight: 700; letter-spacing: .15px;
+        }
+        .purchase-panel h3::before {
+            content: ''; display: inline-block; width: 4px; height: 18px;
+            border-radius: 4px; background: #2585e8;
+        }
+        .purchase-panel .product-actions {
+            display: grid; grid-template-columns: 1fr; gap: 10px; margin: 0;
+        }
+        .purchase-panel .product-actions button {
+            width: 100%; min-height: 48px; margin: 0; padding: 11px 14px;
+            border-radius: 10px; border: 1px solid transparent;
+            font-size: 14px; font-weight: 700; letter-spacing: .15px;
+            box-shadow: 0 2px 5px rgba(15,23,42,.08);
+            transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+        }
+        .purchase-panel .product-actions button:hover:not(:disabled) {
+            transform: translateY(-1px); box-shadow: 0 5px 12px rgba(15,23,42,.14); filter: brightness(1.02);
+        }
+        .mrp-discount-line { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+        #product-discount { color: #15803d; font-weight: 700; font-size: 0.95em; }
+        .purchase-panel .product-actions button:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+        .purchase-panel .product-actions button:active:not(:disabled) { transform: translateY(0); }
+        #add-to-cart-btn { background: #2585e8; color: #fff; }
+        #buy-now-btn { background: #dc2626; color: #fff; }
+        #back-store-btn { background: #475569; color: #fff; }
+        /* Full-height separator between details and purchase column */
+        @media (min-width: 769px) {
+            .product-details::after {
+                content: ''; position: absolute; top: 0; bottom: 0;
+                left: calc(26px + (100% - 100px) * 13.5 / 17.5 + 24px);
+                width: 1px; background: #d9e1ea; pointer-events: none; z-index: 2;
+            }
+            .purchase-panel::before { display: none; }
+        }
+        /* Separator runs along the gallery column, not through the details content */
+        @media (min-width: 769px) {
+            .product-details::before { content: ''; position: absolute; top: 0; bottom: 0; left: calc((100% - 52px) * 6 / 17.5 + 26px); width: 1px; background: #d9e1ea; pointer-events: none; z-index: 2; }
+        }
+        @media (max-width: 1250px) and (min-width: 769px) {
+            .product-details { grid-template-columns: minmax(260px, 5fr) minmax(0, 7fr) minmax(200px, 3.5fr); gap: 18px; padding: 22px; width: calc(100% - 28px); }
+            .product-gallery { padding-right: 12px; }
+            .product-details::before, .product-details::after { display: none; }
+            .purchase-panel { padding: 12px; }
+        }
+        @media (max-width: 768px) {
+            .product-details { display: grid; grid-template-columns: 1fr; width: auto; max-width: 100%; margin: 12px; padding: 16px; gap: 18px; }
+            .product-gallery, .product-info, .purchase-panel { width: 100%; position: static; grid-column: auto; z-index: auto; }
+            .product-gallery { max-height: none; padding-right: 0; }
+            .product-image { height: 350px; }
+            .product-info h1 { font-size: 24px; }
+            .product-details::before { display: none; }
+            .purchase-panel { box-shadow: 0 5px 16px rgba(15,23,42,.06); }
+        }
+    
+        .gst-breakdown{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 14px;padding:9px 12px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;color:#475569;font-size:13px}
+        .gst-breakdown strong{color:#0f172a}
+
+        /* Professional typography refinement — font styling only */
+        body, button, input, select, textarea {
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+        .product-info h1 {
+            font-size: clamp(24px, 1.7vw, 30px);
+            line-height: 1.28; font-weight: 700; letter-spacing: -0.45px; color: #111827;
+        }
+        .product-info h2, .product-info h3 {
+            font-weight: 650; letter-spacing: -0.2px; color: #172033;
+        }
+        .product-info p, .product-info li, .product-info span {
+            font-size: 15.5px; line-height: 1.65; letter-spacing: -0.08px;
+        }
+        .product-info #product-price {
+            font-size: 29px; line-height: 1.2; font-weight: 750; letter-spacing: -0.45px;
+        }
+        .purchase-panel { font-family: inherit; }
+        .purchase-panel button { font-weight: 650; letter-spacing: 0.05px; }
+        .gst-inclusive-note { font-size: 14px; font-weight: 650; letter-spacing: 0.05px; }
+        .gst-breakdown { font-size: 13.5px; line-height: 1.55; letter-spacing: 0.02px; }
+    
+    /* Delivery card refinement: compact Amazon-inspired rows; all existing IDs/handlers preserved. */
+    .delivery-layout-card{width:100%;max-width:none;box-sizing:border-box;margin:18px 0;padding:20px;border:1px solid #e2e8f0;border-radius:16px;background:#fff;box-shadow:0 3px 12px rgba(15,23,42,.04)}
+    .purchase-panel .delivery-layout-card{margin:14px 0 0;padding:14px;border-radius:14px;box-shadow:0 2px 8px rgba(15,23,42,.045)}
+    .purchase-panel .delivery-layout-header{display:block;margin-bottom:10px}
+    .purchase-panel .delivery-layout-header h3{font-size:16px;margin:0 0 7px;color:#172554}
+    .purchase-panel .delivery-layout-header p{margin:0;font-size:12px;line-height:1.45;color:#64748b}
+    .purchase-panel .delivery-pincode-row{max-width:none;margin-bottom:10px;gap:7px;align-items:stretch}
+    .purchase-panel .delivery-pincode-row input{padding:10px 9px;font-size:13px;min-width:0;height:43px}
+    .purchase-panel .delivery-pincode-row button{padding:0 11px;font-size:12px;min-height:43px;white-space:nowrap}
+    .purchase-panel .delivery-summary-grid{grid-template-columns:1fr;gap:0;font-size:13px}
+    .purchase-panel .delivery-info-item{padding:9px 2px;gap:8px;flex-direction:row;align-items:flex-start;justify-content:space-between;border:0;border-bottom:1px solid #edf1f6;border-radius:0;background:#fff}
+    .purchase-panel .delivery-info-item:last-child{border-bottom:0}
+    .purchase-panel .delivery-info-item strong{font-size:12px;flex:0 0 43%;line-height:1.45}
+    .purchase-panel .delivery-info-item span{text-align:right;flex:1;line-height:1.45}
+    .delivery-layout-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+    .delivery-layout-header h3{margin:0;color:#172554;font-size:18px}
+    .delivery-layout-header p{margin:2px 0 0;color:#64748b;font-size:13px}
+    .delivery-pincode-row{display:flex;gap:10px;max-width:520px;margin-bottom:18px}
+    .delivery-pincode-row input{flex:1;min-width:0;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;box-sizing:border-box;font:inherit}
+    .delivery-pincode-row button{padding:0 20px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;min-height:44px}
+    .delivery-pincode-row button:hover{background:#1d4ed8}
+    .delivery-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;font-size:14px;color:#334155}
+    .delivery-info-item{display:flex;flex-direction:column;gap:7px;padding:14px;border:1px solid #e5eaf1;border-radius:12px;background:#f8fafc;min-width:0}
+    .delivery-info-item strong{color:#334155;font-size:13px}
+    .delivery-info-item span{font-weight:600;color:#0f172a;overflow-wrap:anywhere}
+    @media(max-width:900px){.delivery-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){.delivery-layout-card{padding:14px}.delivery-layout-header{display:block}.delivery-layout-header p{margin-top:6px}.delivery-summary-grid{grid-template-columns:1fr}.delivery-pincode-row button{padding:0 14px}}
+
+    
+    /* Related products: compact responsive cards */
+    .related-products-section{max-width:1180px;margin:0 auto 32px;padding:24px 28px;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.04)}
+    .related-products-heading h2{margin:0;color:#172554;font-size:22px}.related-products-heading p{margin:6px 0 18px;color:#64748b;font-size:14px}
+    .related-products-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+    .related-product-card{border:1px solid #e2e8f0;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0;cursor:pointer;transition:box-shadow .18s,border-color .18s;background:#fff}
+    .related-product-card:hover{border-color:#93c5fd;box-shadow:0 6px 18px rgba(37,99,235,.1)}
+    .related-product-card img{width:100%;height:150px;object-fit:contain;background:#f8fafc;border-radius:8px}
+    .related-product-card h3{font-size:14px;line-height:1.4;margin:2px 0;color:#172554;min-height:40px}
+    .related-product-card .related-price{font-weight:800;font-size:17px;color:#0f172a;margin:0}
+    .related-product-card .related-brand{font-size:12px;color:#64748b;margin:0}
+    .related-product-card button{margin-top:auto;border:0;border-radius:8px;padding:10px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}
+    @media(max-width:900px){.related-products-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.related-products-section{margin:0 14px 24px;padding:18px}}
+    @media(max-width:560px){.related-products-grid{grid-template-columns:1fr 1fr;gap:10px}.related-product-card img{height:120px}.related-products-section{padding:14px}.related-product-card{padding:9px}}
+</style>
 </head>
 
 <body>
@@ -413,8 +594,9 @@
         </div>
 
         <p id="product-price">₹4,999</p>
-        <p><strong>MRP:</strong> <del id="product-mrp">₹5,999</del></p>
-        <p><strong>Discount:</strong> <span id="product-discount">0% OFF</span></p>
+        <p class="gst-inclusive-note">Including GST</p>
+        <div id="gst-breakdown" class="gst-breakdown" aria-live="polite"><span>Base Price: <strong id="gst-base-price">₹0</strong></span><span>GST (18%): <strong id="gst-tax-amount">₹0</strong></span></div>
+        <p class="mrp-discount-line"><strong>MRP:</strong> <del id="product-mrp">₹5,999</del> <span id="product-discount">0% OFF</span></p>
         <p><strong>Brand:</strong> <span id="product-brand">Hikvision</span></p>
         <p><strong>Model:</strong> <span id="product-model">DS-2CD</span></p>
         <p><strong>Warranty:</strong> <span id="product-warranty">2 Years</span></p>
@@ -433,20 +615,55 @@
             <li>Indoor Use</li>
         </ul>
 
+        <section id="product-highlights-section" class="product-highlights hidden">
+            <h3>Key Features</h3>
+            <ul id="product-highlights"></ul>
+        </section>
+
         <h3>Description</h3>
 
         <p id="product-description">
             4MP Full HD IP Dome Camera
         </p>
+    </div>
 
+    <aside class="purchase-panel" aria-label="Purchase options">
+        <h3>Purchase Options</h3>
+        <div class="quantity-control" aria-label="Product quantity selector">
+            <label for="product-quantity">Qty</label>
+            <button type="button" id="qty-minus" aria-label="Decrease quantity" onclick="changeProductQuantity(-1)">−</button>
+            <input type="number" id="product-quantity" value="1" min="1" step="1" inputmode="numeric" aria-label="Quantity" onchange="getRequestedProductQuantity()" onblur="getRequestedProductQuantity()" />
+            <button type="button" id="qty-plus" aria-label="Increase quantity" onclick="changeProductQuantity(1)">+</button>
+        </div>
         <div class="product-actions">
             <button id="add-to-cart-btn" type="button" onclick="addToCart()">Add to Cart</button>
             <button id="buy-now-btn" type="button" onclick="buyNow()">Buy Now</button>
             <button id="back-store-btn" type="button" onclick="window.location.href='store.html'">Back to Store</button>
         </div>
-    </div>
-
+    <section id="delivery-details-card" class="delivery-details-card delivery-layout-card">
+  <div class="delivery-layout-header">
+    <h3>Delivery Details</h3>
+    <p id="delivery-pincode-feedback">Enter your PIN code to check local delivery details.</p>
+  </div>
+  <div class="delivery-pincode-row">
+    <input id="delivery-pincode" inputmode="numeric" maxlength="6" placeholder="Enter PIN code" aria-label="Enter PIN code">
+    <button id="delivery-update-btn" type="button">UPDATE</button>
+  </div>
+  <div id="delivery-summary" class="delivery-summary-grid">
+    <div class="delivery-info-item"><strong id="delivery-charge-label">Delivery charge</strong><span id="delivery-charge-value">—</span></div>
+    <div class="delivery-info-item"><strong>Estimated delivery</strong><span id="delivery-days-value">Not specified</span></div>
+    <div class="delivery-info-item"><strong>Payment</strong><span id="delivery-payment-value">—</span></div>
+    <div class="delivery-info-item"><strong>Return policy</strong><span id="delivery-return-value">Not specified</span></div>
+  </div>
+</section>
+</aside>
 </div>
+
+
+<section id="related-products-section" class="related-products-section" aria-labelledby="related-products-title" hidden>
+  <div class="related-products-heading"><h2 id="related-products-title">Related Products</h2><p>Explore similar products from Globallix</p></div>
+  <div id="related-products-grid" class="related-products-grid"></div>
+</section>
 
 <section class="reviews-section" id="customer-reviews" aria-labelledby="reviews-title">
     <div class="reviews-heading">
@@ -623,6 +840,36 @@ function setMainImage(url, selectedButton = null) {
     }
 }
 
+// Product image zoom modal (fixed to viewport; independent from gallery positioning).
+(function setupProductImageZoom(){
+    const imageBox = document.querySelector('.product-image');
+    const mainImg = imageBox && imageBox.querySelector('img');
+    if (!imageBox || !mainImg) return;
+    const modal = document.createElement('div');
+    modal.className = 'product-zoom-modal';
+    modal.setAttribute('role','dialog');
+    modal.setAttribute('aria-modal','true');
+    modal.setAttribute('aria-label','Enlarged product image');
+    const frame = document.createElement('div');
+    frame.className = 'product-zoom-frame';
+    const zoomImg = document.createElement('img');
+    zoomImg.alt = mainImg.alt || 'Product image';
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.className = 'product-zoom-close';
+    closeButton.setAttribute('aria-label','Close enlarged product image');
+    closeButton.textContent = '×';
+    frame.append(zoomImg, closeButton);
+    modal.appendChild(frame);
+    document.body.appendChild(modal);
+    const openZoom = () => { zoomImg.src = mainImg.currentSrc || mainImg.src; modal.classList.add('open'); document.body.style.overflow='hidden'; };
+    const closeZoom = () => { modal.classList.remove('open'); document.body.style.overflow=''; };
+    imageBox.addEventListener('click', openZoom);
+    closeButton.addEventListener('click', closeZoom);
+    modal.addEventListener('click', e => { if(e.target === modal) closeZoom(); });
+    document.addEventListener('keydown', e => { if(e.key === 'Escape' && modal.classList.contains('open')) closeZoom(); });
+})();
+
 /* Load additional product images from product_images table */
 async function loadProductGallery(productId, mainImageUrl) {
     const thumbnails = document.getElementById("product-thumbnails");
@@ -705,6 +952,35 @@ async function loadProductGallery(productId, mainImageUrl) {
     });
 }
 
+
+/* Load up to four same-category products; failure is isolated from core product functions. */
+async function loadRelatedProducts(product) {
+  const section=document.getElementById('related-products-section');
+  const grid=document.getElementById('related-products-grid');
+  if(!section||!grid||!product?.category) return;
+  try {
+    const {data,error}=await supabaseClient.from('products')
+      .select('id,name,price,mrp,brand,image,stock,category,is_active')
+      .eq('category',product.category).neq('id',product.id).limit(4);
+    if(error) throw error;
+    const items=(data||[]).filter(item=>item.is_active!==false && item.image);
+    if(!items.length) return;
+    grid.innerHTML='';
+    items.forEach(item=>{
+      const card=document.createElement('article');card.className='related-product-card';card.tabIndex=0;
+      const img=document.createElement('img');img.src=getProductImageUrl(item.image);img.alt=item.name||'Related product';img.loading='lazy';
+      const name=document.createElement('h3');name.textContent=item.name||'Product';
+      const brand=document.createElement('p');brand.className='related-brand';brand.textContent=item.brand||'';
+      const price=document.createElement('p');price.className='related-price';price.textContent='₹'+Number(item.price||0).toLocaleString('en-IN');
+      const btn=document.createElement('button');btn.type='button';btn.textContent='View Product';
+      const go=()=>{window.location.href='product.html?id='+encodeURIComponent(item.id)};
+      card.addEventListener('click',go);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});btn.addEventListener('click',e=>{e.stopPropagation();go()});
+      card.append(img,name,brand,price,btn);grid.appendChild(card);
+    });
+    section.hidden=false;
+  } catch(err) { console.warn('Related products could not be loaded:',err); section.hidden=true; }
+}
+
 async function loadProduct() {
     if (!productId) {
         console.error("Product ID missing from URL.");
@@ -727,11 +1003,32 @@ async function loadProduct() {
     }
 
     currentProduct = product;
+    // Render delivery attributes from the product record; PIN entry is a UI check only (no live courier API).
+    const deliveryChargeEl=document.getElementById("delivery-charge-value");
+    const deliveryDaysEl=document.getElementById("delivery-days-value");
+    const paymentEl=document.getElementById("delivery-payment-value");
+    const returnEl=document.getElementById("delivery-return-value");
+    const freeDelivery=product.free_delivery!==false;
+    const shipCharge=Number(product.shipping_charge||0);
+    document.getElementById("delivery-charge-label").textContent=freeDelivery?"Free Delivery":"Shipping charge";
+    deliveryChargeEl.textContent=freeDelivery?"Free":("₹"+shipCharge.toLocaleString("en-IN"));
+    deliveryDaysEl.textContent=product.delivery_days||"Not specified";
+    paymentEl.textContent=product.partial_cod_available?"Partial COD and Prepaid":(product.cod_available===false?"Prepaid only":"COD and Prepaid");
+    returnEl.textContent=Number(product.return_days||0)>0?`${product.return_days} days return window`:"Return policy not specified";
+    document.getElementById("delivery-update-btn").onclick=()=>{
+      const pin=document.getElementById("delivery-pincode").value.trim();
+      const feedback=document.getElementById("delivery-pincode-feedback");
+      if(!/^\d{6}$/.test(pin)){feedback.textContent="Please enter a valid 6-digit PIN code.";feedback.style.color="#b91c1c";return;}
+      feedback.textContent="PIN code entered. Delivery estimate shown is a general product setting; live courier serviceability is not connected.";feedback.style.color="#64748b";
+    };
+
 
     const stockElement = document.getElementById("product-stock");
     const addButton = document.getElementById("add-to-cart-btn");
     const buyButton = document.getElementById("buy-now-btn");
     const availableStock = Number(product.stock ?? 0);
+    const quantityInput = document.getElementById("product-quantity");
+    if (quantityInput) quantityInput.max = String(Math.max(1, availableStock));
 
     if (!Number.isFinite(availableStock) || availableStock <= 0) {
         stockElement.textContent = "● Out of Stock";
@@ -741,7 +1038,7 @@ async function loadProduct() {
         addButton.textContent = "Out of Stock";
         buyButton.textContent = "Unavailable";
     } else if (availableStock <= 5) {
-        stockElement.textContent = "● Limited Stock";
+        stockElement.textContent = `Hurry! Only ${availableStock} left in stock`;
         stockElement.className = "stock-status low";
     } else {
         stockElement.textContent = "";
@@ -757,6 +1054,13 @@ async function loadProduct() {
 
     document.getElementById("product-price").textContent =
         "₹" + Number(product.price).toLocaleString("en-IN");
+
+    // GST-inclusive selling price breakdown (default 18% for this CCTV product display).
+    const inclusivePrice = Number(product.price || 0);
+    const gstBasePrice = inclusivePrice / 1.18;
+    const gstAmount = inclusivePrice - gstBasePrice;
+    document.getElementById("gst-base-price").textContent = "₹" + gstBasePrice.toLocaleString("en-IN", {minimumFractionDigits:2, maximumFractionDigits:2});
+    document.getElementById("gst-tax-amount").textContent = "₹" + gstAmount.toLocaleString("en-IN", {minimumFractionDigits:2, maximumFractionDigits:2});
 
     document.getElementById("product-mrp").textContent =
         "₹" + Number(product.mrp || product.price).toLocaleString("en-IN");
@@ -796,7 +1100,29 @@ async function loadProduct() {
         specsList.innerHTML = "<li>No specifications available</li>";
     }
 
+    // Render highlights from compatible existing product fields; no DB schema changes.
+    const highlightSection = document.getElementById("product-highlights-section");
+    const highlightList = document.getElementById("product-highlights");
+    const rawHighlights = product.key_features ?? product.highlights ?? product.features ?? null;
+    const highlightItems = Array.isArray(rawHighlights)
+        ? rawHighlights
+        : (typeof rawHighlights === "string" ? rawHighlights.split(/[\n;,]+/) : []);
+    const cleanHighlights = highlightItems.map(item => String(item).trim()).filter(Boolean);
+    if (cleanHighlights.length) {
+        highlightList.innerHTML = "";
+        cleanHighlights.forEach(feature => {
+            const li = document.createElement("li");
+            li.textContent = feature;
+            highlightList.appendChild(li);
+        });
+        highlightSection.classList.remove("hidden");
+    } else {
+        highlightSection.classList.add("hidden");
+        highlightList.innerHTML = "";
+    }
+
     await loadProductGallery(product.id, mainImageUrl);
+    await loadRelatedProducts(product);
 }
 
 /* Professional cart feedback */
@@ -819,6 +1145,23 @@ function showToast(message, type = "success") {
     }, 2600);
 }
 
+/* Quantity selector helpers */
+function getRequestedProductQuantity() {
+    const input = document.getElementById("product-quantity");
+    const raw = Number(input?.value ?? 1);
+    const qty = Number.isFinite(raw) ? Math.max(1, Math.floor(raw)) : 1;
+    if (input) input.value = String(qty);
+    return qty;
+}
+function changeProductQuantity(delta) {
+    const input = document.getElementById("product-quantity");
+    if (!input) return;
+    const stock = Number(currentProduct?.stock ?? 0);
+    const current = getRequestedProductQuantity();
+    const next = Math.max(1, Math.min(stock > 0 ? stock : 1, current + delta));
+    input.value = String(next);
+}
+
 /* Add current product to cart */
 async function addToCart() {
     if (!currentProduct) {
@@ -831,6 +1174,12 @@ async function addToCart() {
 
     if (!Number.isFinite(availableStock) || availableStock <= 0) {
         showToast("This product is currently out of stock.", "warning");
+        return false;
+    }
+
+    const requestedQuantity = getRequestedProductQuantity();
+    if (requestedQuantity > availableStock) {
+        showToast(`Only ${availableStock} item${availableStock === 1 ? "" : "s"} available in stock.`, "warning");
         return false;
     }
 
@@ -852,16 +1201,16 @@ async function addToCart() {
         ? Number(existingProduct.quantity || 0)
         : 0;
 
-    if (currentQuantity >= availableStock) {
+    if (currentQuantity + requestedQuantity > availableStock) {
         showToast(
-            `Only ${availableStock} item${availableStock === 1 ? "" : "s"} available in stock.`,
+            `Cart already has ${currentQuantity}. Only ${availableStock} item${availableStock === 1 ? "" : "s"} available in total.`,
             "warning"
         );
         return false;
     }
 
     if (existingProduct) {
-        existingProduct.quantity = currentQuantity + 1;
+        existingProduct.quantity = currentQuantity + requestedQuantity;
         existingProduct.stock = availableStock;
         existingProduct.name = currentProduct.name;
         existingProduct.price = Number(currentProduct.price);
@@ -870,7 +1219,7 @@ async function addToCart() {
             id: productIdNumber,
             name: currentProduct.name,
             price: Number(currentProduct.price),
-            quantity: 1,
+            quantity: requestedQuantity,
             stock: availableStock
         });
     }
@@ -878,7 +1227,7 @@ async function addToCart() {
     localStorage.setItem(cartStorageKey, JSON.stringify(cart));
 
     const addButton = document.getElementById("add-to-cart-btn");
-    const newQuantity = currentQuantity + 1;
+    const newQuantity = currentQuantity + requestedQuantity;
 
     if (newQuantity >= availableStock) {
         addButton.disabled = true;
@@ -892,7 +1241,7 @@ async function addToCart() {
         }, 1000);
     }
 
-    showToast("✓ Product added to your cart.", "success");
+    showToast(`✓ ${requestedQuantity} item${requestedQuantity === 1 ? "" : "s"} added to your cart.`, "success");
     return true;
 }
 

@@ -164,7 +164,7 @@ header{padding:15px 20px}.logo{width:clamp(130px,38vw,190px)} .logo .globallix-h
 </select>
 </div>
 
-<div><label>Selling Price</label><input type="number" id="product-price" min="0" step="0.01" required></div>
+<div><label>Selling Price (Including GST)</label><input type="number" id="product-price" min="0" step="0.01" required><p class="small-note" style="margin:4px 0 0">Enter the final customer price. GST is included; do not add GST separately.</p><div id="admin-gst-breakdown" class="small-note" style="margin-top:6px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px">GST-inclusive price breakdown (18%): <strong>Base ₹0.00</strong> · <strong>GST ₹0.00</strong></div></div>
 <div><label>MRP</label><input type="number" id="product-mrp" min="0" step="0.01"></div>
 <div><label>Stock</label><input type="number" id="product-stock" min="0" step="1" required></div>
 <div><label>Product Image</label><input type="file" id="product-image-file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><input type="hidden" id="product-image"><div id="image-preview" class="small-note">No new image selected.</div></div>
@@ -177,7 +177,20 @@ header{padding:15px 20px}.logo{width:clamp(130px,38vw,190px)} .logo .globallix-h
 <div><label>Brand</label><input type="text" id="product-brand" placeholder="Hikvision"></div>
 <div><label>Model</label><input type="text" id="product-model" placeholder="Model Number"></div>
 <div><label>Warranty</label><input type="text" id="product-warranty" placeholder="1 Year"></div>
+<div><label>Delivery Days</label><input type="text" id="product-delivery-days" placeholder="5–8 days"></div>
+<div><label>Shipping Charge (₹)</label><input type="number" id="product-shipping-charge" min="0" step="0.01" value="0"></div>
+<div><label>Free Delivery</label><select id="product-free-delivery"><option value="true">Yes</option><option value="false">No</option></select></div>
+<div><label>COD Available</label><select id="product-cod"><option value="true">Yes</option><option value="false">No</option></select></div>
+<div><label>Partial COD Available</label><select id="product-partial-cod"><option value="false">No</option><option value="true">Yes</option></select></div>
+<div><label>Return Days</label><input type="number" id="product-return-days" min="0" step="1" value="0"></div>
+<div><label for="product-badge-type">Product Badge (Optional)</label><select id="product-badge-type"><option value="">No Badge</option><option value="Best Seller">Best Seller</option><option value="Top Seller">Top Seller</option><option value="New Arrival">New Arrival</option><option value="Featured">Featured</option></select></div>
 
+<div class="full-width"><label>Key Features (one feature per line)</label><textarea id="product-highlights" placeholder="Night Vision\nMotion Detection\nWeather Resistant"></textarea></div>
+<div><label>Product Status</label><select id="product-active"><option value="true">Active - Show in Store</option><option value="false">Inactive - Hide from Store</option></select></div>
+<div><label>Display Order (smaller number appears first)</label><input type="number" id="product-display-order" min="0" step="1" value="0"></div>
+<div class="full-width"><label>Product Details (expanded description)</label><textarea id="product-details" placeholder="Detailed product information"></textarea></div>
+<div><label>Specification PDF URL (optional, upload setup to follow)</label><input type="url" id="product-spec-pdf" placeholder="https://..."></div>
+<div><label>Related Product IDs (comma-separated)</label><input type="text" id="product-related" placeholder="12, 15, 18"></div>
 <div class="full-width"><label>Description</label><textarea id="product-description" placeholder="Product Description"></textarea></div>
 <div class="full-width"><label>Specifications</label><textarea id="product-specs" placeholder="Product Specifications"></textarea></div>
 </div>
@@ -1080,12 +1093,16 @@ card.innerHTML=`
 ${imageUrl?`<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(product.name||"Product")}" onerror="this.style.display='none'">`:""}
 <h3>${escapeHtml(product.name||"Product")}</h3>
 <p class="price">₹${price.toLocaleString("en-IN")}</p>
+<p class="small-note" style="color:#15803d;font-weight:600;margin-top:-8px">Including GST</p>
 ${mrp>0?`<p class="mrp">MRP: ₹${mrp.toLocaleString("en-IN")}</p>`:""}
 <p><strong>Category:</strong> ${escapeHtml(product.category||"-")}</p>
 <p><strong>Brand:</strong> ${escapeHtml(product.brand||"-")}</p>
 <p><strong>Model:</strong> ${escapeHtml(product.model||"-")}</p>
 <p><strong>Warranty:</strong> ${escapeHtml(product.warranty||"-")}</p>
 <p class="stock"><strong>Stock:</strong> ${stock}</p>
+<p><strong>Status:</strong> ${product.is_active===false?'<span style="color:#b45309">Inactive</span>':'<span style="color:#15803d">Active</span>'}</p>
+<p><strong>Display Order:</strong> ${Number(product.display_order||0)}</p>
+${product.highlights?`<p><strong>Highlights:</strong> ${escapeHtml(String(product.highlights).split(/\r?\n/).filter(Boolean).slice(0,2).join("; "))}</p>`:""}
 <div class="product-actions">
 <button type="button" class="btn-edit" onclick="editProduct(${Number(product.id)})">Edit Product</button>
 <button type="button" class="btn-danger" onclick="deleteProduct(${Number(product.id)})">Delete</button>
@@ -1122,8 +1139,21 @@ const existingImage=document.getElementById("product-image").value.trim();
 const brand=document.getElementById("product-brand").value.trim();
 const model=document.getElementById("product-model").value.trim();
 const warranty=document.getElementById("product-warranty").value.trim();
+const deliveryDays=document.getElementById("product-delivery-days").value.trim();
+const shippingCharge=Number(document.getElementById("product-shipping-charge").value||0);
+const freeDelivery=document.getElementById("product-free-delivery").value==="true";
+const codAvailable=document.getElementById("product-cod").value==="true";
+const partialCodAvailable=document.getElementById("product-partial-cod").value==="true";
+const returnDays=Number(document.getElementById("product-return-days").value||0);
+const badgeType=document.getElementById("product-badge-type").value.trim();
 const description=document.getElementById("product-description").value.trim();
 const specs=document.getElementById("product-specs").value.trim();
+const highlights=document.getElementById("product-highlights").value.trim();
+const productDetails=document.getElementById("product-details").value.trim();
+const specPdfUrl=document.getElementById("product-spec-pdf").value.trim();
+const relatedProducts=document.getElementById("product-related").value.trim();
+const isActive=document.getElementById("product-active").value === "true";
+const displayOrder=Number(document.getElementById("product-display-order").value||0);
 
 if(!name||!category||Number.isNaN(price)||Number.isNaN(stock)){
 showMessage("Please fill Product Name, Category, Price and Stock.");
@@ -1158,8 +1188,21 @@ try {
         brand,
         model,
         warranty,
+        delivery_days: deliveryDays,
+        shipping_charge: shippingCharge,
+        free_delivery: freeDelivery,
+        cod_available: codAvailable,
+        partial_cod_available: partialCodAvailable,
+        return_days: returnDays,
+        badge_type: badgeType,
         description,
-        specs
+        specs,
+        highlights,
+        product_details: productDetails,
+        specification_pdf_url: specPdfUrl,
+        related_product_ids: relatedProducts,
+        is_active: isActive,
+        display_order: displayOrder
     };
 
     let result;
@@ -1243,8 +1286,21 @@ document.getElementById("product-image").value=product.image||"";
 document.getElementById("product-brand").value=product.brand||"";
 document.getElementById("product-model").value=product.model||"";
 document.getElementById("product-warranty").value=product.warranty||"";
+document.getElementById("product-delivery-days").value=product.delivery_days||"";
+document.getElementById("product-shipping-charge").value=product.shipping_charge??0;
+document.getElementById("product-free-delivery").value=product.free_delivery===false?"false":"true";
+document.getElementById("product-cod").value=product.cod_available===false?"false":"true";
+document.getElementById("product-partial-cod").value=product.partial_cod_available===true?"true":"false";
+document.getElementById("product-return-days").value=product.return_days??0;
+document.getElementById("product-badge-type").value=product.badge_type||"";
 document.getElementById("product-description").value=product.description||"";
 document.getElementById("product-specs").value=product.specs||"";
+document.getElementById("product-highlights").value=product.highlights||"";
+document.getElementById("product-details").value=product.product_details||"";
+document.getElementById("product-spec-pdf").value=product.specification_pdf_url||"";
+document.getElementById("product-related").value=product.related_product_ids||"";
+document.getElementById("product-active").value=product.is_active===false?"false":"true";
+document.getElementById("product-display-order").value=product.display_order??0;
     document.getElementById("product-gallery-files").value="";
     document.getElementById("gallery-file-preview").textContent="No new gallery images selected.";
     await loadProductGallery(Number(product.id));
@@ -1283,6 +1339,12 @@ document.getElementById("product-form").reset();
 document.getElementById("product-id").value="";
 document.getElementById("product-image").value="";
 document.getElementById("product-stock").value="0";
+document.getElementById("product-delivery-days").value="";
+document.getElementById("product-shipping-charge").value="0";
+document.getElementById("product-free-delivery").value="true";
+document.getElementById("product-cod").value="true";
+document.getElementById("product-partial-cod").value="false";
+document.getElementById("product-return-days").value="0";
 document.getElementById("add-product-btn").textContent="Add Product";
 document.getElementById("cancel-edit-btn").style.display="none";
 document.getElementById("image-preview").textContent="No new image selected.";
@@ -1620,5 +1682,14 @@ await loadBannersAdmin();
 
 startAdmin();
 </script>
+
+function updateAdminGstBreakdown(){
+ const total=Number(document.getElementById("product-price")?.value||0);
+ const base=total/1.18; const gst=total-base;
+ const el=document.getElementById("admin-gst-breakdown");
+ if(el) el.innerHTML='GST-inclusive price breakdown (18%): <strong>Base ₹'+base.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})+'</strong> · <strong>GST ₹'+gst.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})+'</strong>';
+}
+
+<script>document.getElementById("product-price")?.addEventListener("input", updateAdminGstBreakdown); updateAdminGstBreakdown();</script>
 </body>
 </html>

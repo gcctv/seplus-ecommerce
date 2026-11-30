@@ -1577,6 +1577,7 @@
         .catalog-breadcrumbs a { color:#64748b; text-decoration:none; }
         .catalog-breadcrumbs a:hover { color:#1d4ed8; text-decoration:underline; }
         .catalog-breadcrumbs strong { color:#334155; font-weight:700; }
+        .catalog-breadcrumbs .breadcrumb-category-active { color:#1d4ed8; font-weight:700; }
         .catalog-title-row { align-items:flex-end; }
         #dynamic-products { grid-template-columns:repeat(4,minmax(0,1fr)); gap:17px; }
         .catalog-heading-copy { min-width:0; }
@@ -1855,6 +1856,23 @@
 #dynamic-products .product.filter-hidden { display: none !important; }
 </style>
 
+
+<style>
+/* GLOBALLIX compact card spacing refinement */
+#dynamic-products .product { gap: 0 !important; padding: 9px !important; }
+#dynamic-products .product-image-link { height: 100px !important; min-height: 100px !important; margin: 0 0 4px !important; padding: 2px !important; }
+#dynamic-products .product img { height: 94px !important; max-height: 94px !important; }
+#dynamic-products .product-rating { margin: 3px 0 5px !important; line-height: 1.15 !important; }
+#dynamic-products .product h3 { min-height: 0 !important; margin: 2px 0 4px !important; line-height: 1.25 !important; }
+#dynamic-products .product p { margin: 2px 0 !important; line-height: 1.2 !important; }
+#dynamic-products .product .price { margin: 3px 0 2px !important; line-height: 1.2 !important; }
+#dynamic-products .product .discount, #dynamic-products .product .product-discount { margin: 1px 0 !important; line-height: 1.2 !important; }
+#dynamic-products .product .stock-available, #dynamic-products .product .stock-limited { margin: 2px 0 !important; line-height: 1.2 !important; }
+@media (max-width: 500px) {
+  #dynamic-products .product-image-link { height: 125px !important; min-height: 125px !important; }
+  #dynamic-products .product img { height: 118px !important; max-height: 118px !important; }
+}
+</style>
 </head>
 
 
@@ -1862,10 +1880,6 @@
 <body>
 
 
-
-<div class="top-strip" aria-label="Store information">
-    <span>GLOBALLIX <b>SECURITY SOLUTIONS</b></span>
-</div>
 
 <header class="site-header">
     <div class="logo" aria-label="GLOBALLIX CCTV and security store">
@@ -2030,13 +2044,11 @@
 
         <div class="catalog-main">
             <nav class="catalog-breadcrumbs" id="catalog-breadcrumbs" aria-label="Breadcrumb">
-                <a href="store.html">Home</a><span aria-hidden="true">›</span><span>CCTV &amp; Security</span><span aria-hidden="true">›</span><strong id="breadcrumb-current">All Products</strong>
+                <a href="store.html">Home</a><span aria-hidden="true">›</span><a class="breadcrumb-category-active" href="#products" aria-label="Open CCTV &amp; Security products">CCTV &amp; Security</a><span aria-hidden="true">›</span><strong id="breadcrumb-current">All Products</strong>
             </nav>
-            <div class="catalog-title-row">
+            <div class="catalog-title-row globallix-compact-heading">
                 <div class="catalog-heading-copy">
-                    <span class="section-eyebrow">GLOBALLIX CCTV &amp; SECURITY</span>
                     <h2 class="section-title">Featured Products</h2>
-                    <p class="catalog-subtitle">Explore our CCTV and security products.</p>
                 </div>
                 <div class="catalog-controls">
                     <span class="catalog-result-count" id="result-count" aria-live="polite">Loading products…</span>
@@ -2625,20 +2637,14 @@ async function loadAdminProducts() {
             ? Math.round(((productMrp - productPrice) / productMrp) * 100)
             : 0;
         card.dataset.discountPercent = String(productDiscountPercent);
-        const brandLabel = card.dataset.brand
-            ? `<p class="product-brand-label">${escapeBannerHtml(card.dataset.brand)}</p>`
-            : "";
+        const displayProductName = String(product.name || "").trim();
         const ratingSummary = ratingSummaryByProduct.get(String(product.id));
         let ratingMarkup = "";
-        if (!ratingDataLoaded) {
-            ratingMarkup = `<p class="product-rating rating-unavailable">Ratings unavailable</p>`;
-        } else if (ratingSummary && ratingSummary.count > 0) {
+        if (ratingDataLoaded && ratingSummary && ratingSummary.count > 0) {
             const averageRating = ratingSummary.total / ratingSummary.count;
             const roundedStars = Math.max(0, Math.min(5, Math.round(averageRating)));
             const stars = "★".repeat(roundedStars) + "☆".repeat(5 - roundedStars);
             ratingMarkup = `<p class="product-rating" aria-label="${averageRating.toFixed(1)} out of 5 based on ${ratingSummary.count} reviews"><span class="rating-stars">${stars}</span><strong>${averageRating.toFixed(1)}</strong><span class="rating-count">(${ratingSummary.count})</span></p>`;
-        } else {
-            ratingMarkup = `<p class="product-rating no-rating"><span class="rating-stars">☆☆☆☆☆</span><span>No ratings yet</span></p>`;
         }
 
         card.innerHTML = `
@@ -2651,46 +2657,24 @@ async function loadAdminProducts() {
 
 
 
-            <a href="product.html?id=${product.id}">
-
-                <h3>${product.name}</h3>
-
-            </a>
-
             ${ratingMarkup}
 
-            ${brandLabel}
-
-            <p>
-
-                <del>MRP: ₹${Number(product.mrp || product.price).toLocaleString("en-IN")}</del>
-
-            </p>
-
-
+            <a href="product.html?id=${product.id}" class="product-title-link">
+                <h3>${escapeBannerHtml(displayProductName)}</h3>
+            </a>
+            <p class="product-brand">By: ${escapeBannerHtml(card.dataset.brand || "")}</p>
 
             <p class="price">
-
                 ₹${Number(product.price).toLocaleString("en-IN")}
-
             </p>
 
-
-
-            <p>
-
-                <strong>Discount:</strong>
-
-                ${
-
-                    product.mrp && product.mrp > product.price
-
-                    ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
-
-                    : 0
-
-                }% OFF
-
+            <p class="product-mrp-discount">
+                <del>MRP: ₹${Number(product.mrp || product.price).toLocaleString("en-IN")}</del>
+                <span class="product-discount">
+                    ${product.mrp && product.mrp > product.price
+                        ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
+                        : 0}% OFF
+                </span>
             </p>
 
 
@@ -2888,6 +2872,10 @@ function updateCategoryHeader({ searchText, discountThreshold, selectedCategory,
     } else if (searchText) {
         currentTitle = "Search Results";
         description = `Products matching “${searchText}”.`;
+    } else if (selectedCategory === "all" && selectedBrands.size === 0 && minPrice === null && maxPrice === null && minDiscount === 0 && !inStockOnly && document.getElementById("sort-products")?.value !== "featured") {
+        const sortSelect = document.getElementById("sort-products");
+        currentTitle = sortSelect?.selectedOptions?.[0]?.textContent?.trim() || "Products";
+        description = `Products sorted by ${currentTitle.toLowerCase()}.`;
     } else if (selectedCategory !== "all") {
         currentTitle = (categorySelect?.options[categorySelect.selectedIndex]?.text || "CCTV") + " Products";
         const categoryDescriptions = {
@@ -3267,5 +3255,128 @@ if (profileToggle && profileDropdown) {
 
 
 </body>
+
+
+<style>
+/* GLOBALLIX targeted product card correction: order, compact layout, hover actions */
+#dynamic-products .product { gap:0 !important; }
+#dynamic-products .product-rating { order:1; margin:4px 0 6px !important; }
+#dynamic-products .product-title-link { order:2; text-decoration:none !important; color:inherit !important; }
+#dynamic-products .product-title-link:hover, #dynamic-products .product-title-link:focus { text-decoration:none !important; }
+#dynamic-products .product h3 { min-height:0 !important; margin:2px 0 3px !important; font-weight:500 !important; line-height:1.3 !important; text-decoration:none !important; }
+#dynamic-products .product-brand { order:3; font-size:12px !important; color:#64748b !important; margin:0 0 5px !important; line-height:1.2 !important; }
+#dynamic-products .product .price { order:4; margin:2px 0 4px !important; font-size:23px !important; font-weight:750 !important; }
+#dynamic-products .product .product-mrp-discount { order:5; display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:2px 0 4px !important; line-height:1.2 !important; }
+#dynamic-products .product .product-mrp-discount del { color:#737373; }
+#dynamic-products .product .product-mrp-discount .product-discount { color:#16812c !important; font-weight:700 !important; }
+#dynamic-products .product p.stock-low, #dynamic-products .product p.stock-out { order:6; margin:3px 0 6px !important; }
+#dynamic-products .store-product-actions { order:7; margin-top:8px !important; opacity:0; visibility:hidden; transform:translateY(5px); transition:opacity .18s ease, transform .18s ease, visibility .18s ease; }
+#dynamic-products .product:hover .store-product-actions, #dynamic-products .product:focus-within .store-product-actions { opacity:1; visibility:visible; transform:translateY(0); }
+@media (hover:none), (max-width:600px) { #dynamic-products .store-product-actions { opacity:1; visibility:visible; transform:none; } }
+
+/* Compact catalog heading: reduce the marked section's height */
+.catalog-breadcrumbs { margin:0 0 7px !important; font-size:12px !important; }
+.globallix-compact-heading { margin:0 0 12px !important; padding:0 !important; min-height:0 !important; }
+.globallix-compact-heading .section-title { margin:0 !important; font-size:26px !important; line-height:1.2 !important; }
+.globallix-compact-heading .catalog-heading-copy { padding:0 !important; margin:0 !important; min-height:0 !important; }
+@media(max-width:800px) { .globallix-compact-heading { gap:8px !important; margin-bottom:10px !important; } .globallix-compact-heading .section-title { font-size:23px !important; } }
+
+        /* Compact header spacing: reduce excess vertical height */
+        .site-header { padding-top: 7px !important; padding-bottom: 7px !important; min-height: 0 !important; gap: 16px !important; }
+        .site-header .logo .globallix-header-logo { max-height: 50px !important; }
+        .header-search input, .header-search select { height: 42px !important; }
+        .site-header nav#main-nav .profile-trigger, .site-header nav#main-nav .cart-nav-link { min-height: 42px !important; }
+        @media (max-width: 768px) { .site-header { padding-top: 6px !important; padding-bottom: 6px !important; gap: 8px 10px !important; } .site-header .logo .globallix-header-logo { max-height: 44px !important; } }
+
+/* Header search alignment fix: keep search icon inside the search bar */
+.site-header .header-search {
+    display:flex !important; flex-direction:row !important; align-items:stretch !important;
+    width:100% !important; max-width:720px !important; min-width:0 !important;
+    margin:0 auto !important; gap:0 !important; overflow:hidden !important;
+    box-sizing:border-box !important;
+}
+.site-header .header-search input { flex:1 1 0 !important; width:auto !important; min-width:0 !important; box-sizing:border-box !important; }
+.site-header .header-search select { flex:0 0 158px !important; width:158px !important; min-width:0 !important; box-sizing:border-box !important; }
+.site-header .header-search .header-search-submit { flex:0 0 48px !important; width:48px !important; min-width:48px !important; box-sizing:border-box !important; }
+@media(max-width:768px) {
+  .site-header .header-search select { flex:0 0 132px !important; width:132px !important; }
+  .site-header .header-search .header-search-submit { flex:0 0 43px !important; width:43px !important; min-width:43px !important; }
+}
+@media(max-width:420px) {
+  .site-header .header-search select { flex:0 0 112px !important; width:112px !important; }
+  .site-header .header-search .header-search-submit { flex:0 0 39px !important; width:39px !important; min-width:39px !important; }
+}
+
+</style>
+
+
+<style id="globallix-size-only-adjustment">
+/* Controlled size adjustment: banner and product image only */
+@media (min-width: 1001px) {
+  .hero { min-height: 380px !important; }
+  #dynamic-products .product img { height: 235px !important; }
+}
+@media (max-width: 1000px) {
+  .hero { min-height: 320px !important; }
+  #dynamic-products .product img { height: 220px !important; }
+}
+@media (max-width: 600px) {
+  .hero { min-height: 260px !important; }
+  #dynamic-products .product img { height: 190px !important; }
+}
+</style>
+
+
+<style id="globallix-requested-size-adjustments">
+/* Requested size-only adjustments: banner and product image area */
+@media (min-width: 769px) {
+  .banner-carousel { width: calc(100% - 48px) !important; max-width: none !important; margin-left: auto !important; margin-right: auto !important; }
+}
+.banner-carousel { aspect-ratio: 3.0 / 1 !important; }
+#dynamic-products .product-image-link { height: 120px !important; min-height: 120px !important; }
+#dynamic-products .product img { height: 112px !important; max-height: 112px !important; }
+@media (max-width: 1000px) {
+  #dynamic-products .product-image-link { height: 140px !important; min-height: 140px !important; }
+  #dynamic-products .product img { height: 130px !important; max-height: 130px !important; }
+}
+@media (max-width: 600px) {
+  .banner-carousel { aspect-ratio: 2.3 / 1 !important; }
+  #dynamic-products .product-image-link { height: 150px !important; min-height: 150px !important; }
+  #dynamic-products .product img { height: 140px !important; max-height: 140px !important; }
+}
+</style>
+
+<style id="globallix-five-products-slight-image-increase">
+/* Requested correction: five product cards per desktop row, images slightly larger, card width not enlarged */
+@media (min-width: 1101px) {
+  #dynamic-products { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 12px !important; }
+  #dynamic-products .product-image-link { height: 128px !important; min-height: 128px !important; }
+  #dynamic-products .product img { height: 118px !important; max-height: 118px !important; width: 100% !important; object-fit: contain !important; transform: scale(1.28) !important; }
+}
+@media (max-width: 1100px) and (min-width: 801px) {
+  #dynamic-products { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+</style>
+
+
+<style id="globallix-image-title-spacing-fix">
+/* Keep product image inside its area and separate it from the product name */
+#dynamic-products .product-image-link {
+  overflow: hidden !important;
+  margin-bottom: 12px !important;
+  flex-shrink: 0 !important;
+}
+#dynamic-products .product-image-link img {
+  transform: none !important;
+  max-width: 100% !important;
+  object-fit: contain !important;
+}
+#dynamic-products .product-title-link {
+  display: block !important;
+  margin-top: 0 !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+</style>
 
 </html>
