@@ -35,6 +35,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .gallery-thumb{position:relative;width:90px;height:90px;border:1px solid #d1d5db;border-radius:8px;overflow:hidden;background:#fafafa}
 .gallery-thumb img{width:100%;height:100%;object-fit:contain}
 .gallery-thumb button{position:absolute;right:3px;top:3px;width:24px;height:24px;padding:0;border-radius:50%;background:#dc2626;color:#fff;font-size:12px}
+.gallery-thumb-actions{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}.gallery-thumb-actions button{position:static;width:auto;height:auto;padding:4px 6px;border-radius:5px;font-size:11px;background:#2563eb}.gallery-thumb-actions button:disabled{opacity:.4}.gallery-thumb-wrap{display:flex;flex-direction:column;align-items:flex-start}
 .gallery-empty{padding:10px;border:1px dashed #d1d5db;border-radius:8px;color:#6b7280;font-size:13px}
 .product-actions{display:flex;gap:8px;margin-top:15px}.product-actions button{flex:1}
 .price{font-size:18px;font-weight:bold}.mrp{text-decoration:line-through;color:#777!important}
@@ -78,6 +79,16 @@ header{padding:15px 20px}.logo{width:clamp(130px,38vw,190px)} .logo .globallix-h
 .banner-active-pill.inactive{color:#92400e;background:#fef3c7}
 @media(max-width:760px){.banner-form-grid{grid-template-columns:1fr}.banner-admin-row{grid-template-columns:1fr}.banner-admin-thumb{width:100%;max-width:420px}.banner-admin-actions{justify-content:flex-start}}
 
+
+.specification-editor{display:grid;gap:14px;margin:10px 0}
+.spec-category-card{border:1px solid #dbe3ec;border-radius:10px;background:#f8fafc;padding:14px}
+.spec-category-header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.spec-category-header input{flex:1;min-width:180px;margin:0;font-weight:700}
+.spec-category-header button,.spec-row-editor button{background:#dc2626}
+.spec-row-editor{display:grid;grid-template-columns:1fr 1.5fr auto;gap:8px;align-items:start;margin:8px 0}
+.spec-row-editor input{margin:0}.spec-row-editor button{padding:9px 12px}
+.spec-category-card .add-spec-row{background:#2563eb;margin-top:8px}.spec-editor-actions{margin-top:8px}
+@media(max-width:600px){.spec-row-editor{grid-template-columns:1fr}.spec-category-header input{min-width:100%}}
 </style>
 </head>
 <body>
@@ -177,6 +188,10 @@ header{padding:15px 20px}.logo{width:clamp(130px,38vw,190px)} .logo .globallix-h
 <div><label>Brand</label><input type="text" id="product-brand" placeholder="Hikvision"></div>
 <div><label>Model</label><input type="text" id="product-model" placeholder="Model Number"></div>
 <div><label>Warranty</label><input type="text" id="product-warranty" placeholder="1 Year"></div>
+<div class="full-width"><label>Warranty Summary</label><textarea id="product-warranty-summary" placeholder="2 year warranty on the product."></textarea></div>
+<div class="full-width"><label>Covered in Warranty</label><textarea id="product-warranty-covered" placeholder="Hardware and software failure"></textarea></div>
+<div class="full-width"><label>Not Covered in Warranty</label><textarea id="product-warranty-not-covered" placeholder="Burnt, physical damage, accessories"></textarea></div>
+<div><label>Warranty Service Type</label><input type="text" id="product-warranty-service-type" placeholder="Carry In"></div>
 <div><label>Delivery Days</label><input type="text" id="product-delivery-days" placeholder="5–8 days"></div>
 <div><label>Shipping Charge (₹)</label><input type="number" id="product-shipping-charge" min="0" step="0.01" value="0"></div>
 <div><label>Free Delivery</label><select id="product-free-delivery"><option value="true">Yes</option><option value="false">No</option></select></div>
@@ -192,7 +207,7 @@ header{padding:15px 20px}.logo{width:clamp(130px,38vw,190px)} .logo .globallix-h
 <div><label>Specification PDF URL (optional, upload setup to follow)</label><input type="url" id="product-spec-pdf" placeholder="https://..."></div>
 <div><label>Related Product IDs (comma-separated)</label><input type="text" id="product-related" placeholder="12, 15, 18"></div>
 <div class="full-width"><label>Description</label><textarea id="product-description" placeholder="Product Description"></textarea></div>
-<div class="full-width"><label>Specifications</label><textarea id="product-specs" placeholder="Product Specifications"></textarea></div>
+<div class="full-width"><label>Dynamic Specifications</label><div id="specification-editor" class="specification-editor"></div><div class="spec-editor-actions"><button type="button" class="btn-secondary" id="add-spec-category-btn">+ Add Specification Category</button></div><p class="small-note">Create categories and specification name/value rows. Saved per product and displayed in the Specifications tab.</p><textarea id="product-specs" placeholder="Legacy specifications" style="display:none"></textarea></div>
 </div>
 
 <div class="form-actions">
@@ -983,52 +998,63 @@ async function uploadProductGalleryImages(files, productId){
 async function loadProductGallery(productId){
     const container=document.getElementById("existing-gallery");
     if(!container)return;
-
-    if(!productId){
-        container.innerHTML='<div class="gallery-empty">No additional images.</div>';
-        return;
-    }
-
+    if(!productId){container.innerHTML='<div class="gallery-empty">No additional images.</div>';return;}
     container.innerHTML='<div class="gallery-empty">Loading additional images...</div>';
-
-    const {data,error}=await supabaseClient
-        .from("product_images")
-        .select("id,image_url,sort_order")
-        .eq("product_id",Number(productId))
-        .order("sort_order",{ascending:true})
-        .order("id",{ascending:true});
-
-    if(error){
-        console.error("Product gallery load error:",error);
-        container.innerHTML='<div class="gallery-empty">Unable to load additional images.</div>';
-        return;
-    }
-
-    if(!data||data.length===0){
-        container.innerHTML='<div class="gallery-empty">No additional images.</div>';
-        return;
-    }
-
+    const {data,error}=await supabaseClient.from("product_images").select("id,image_url,sort_order")
+        .eq("product_id",Number(productId)).order("sort_order",{ascending:true}).order("id",{ascending:true});
+    if(error){console.error("Product gallery load error:",error);container.innerHTML='<div class="gallery-empty">Unable to load additional images.</div>';return;}
+    if(!data||data.length===0){container.innerHTML='<div class="gallery-empty">No additional images.</div>';return;}
     container.innerHTML="";
-    data.forEach(image=>{
-        const item=document.createElement("div");
-        item.className="gallery-thumb";
-
-        const img=document.createElement("img");
-        img.src=image.image_url;
-        img.alt="Product gallery image";
-        img.onerror=()=>{img.style.display="none";};
-
-        const deleteBtn=document.createElement("button");
-        deleteBtn.type="button";
-        deleteBtn.textContent="×";
-        deleteBtn.title="Remove this gallery image";
+    data.forEach((image,index)=>{
+        const wrap=document.createElement("div");wrap.className="gallery-thumb-wrap";
+        const item=document.createElement("div");item.className="gallery-thumb";
+        const img=document.createElement("img");img.src=image.image_url;img.alt="Product gallery image";img.onerror=()=>{img.style.display="none";};
+        const deleteBtn=document.createElement("button");deleteBtn.type="button";deleteBtn.textContent="×";deleteBtn.title="Remove this gallery image";
         deleteBtn.addEventListener("click",()=>deleteProductGalleryImage(image.id,Number(productId)));
-
-        item.appendChild(img);
-        item.appendChild(deleteBtn);
-        container.appendChild(item);
+        item.append(img,deleteBtn);
+        const actions=document.createElement("div");actions.className="gallery-thumb-actions";
+        const up=document.createElement("button");up.type="button";up.textContent="↑";up.title="Move image up";up.disabled=index===0;
+        up.addEventListener("click",()=>moveProductGalleryImage(Number(productId),index,-1));
+        const down=document.createElement("button");down.type="button";down.textContent="↓";down.title="Move image down";down.disabled=index===data.length-1;
+        down.addEventListener("click",()=>moveProductGalleryImage(Number(productId),index,1));
+        const main=document.createElement("button");main.type="button";main.textContent="Set Main";main.title="Make this image the main product image";
+        main.addEventListener("click",()=>setGalleryImageAsMain(Number(productId),image.id,image.image_url));
+        actions.append(up,down,main);wrap.append(item,actions);container.appendChild(wrap);
     });
+}
+
+
+async function moveProductGalleryImage(productId,index,direction){
+    if(!currentUser||currentUser.id!==ADMIN_USER_ID){showMessage("Admin access required.");return;}
+    const {data,error}=await supabaseClient.from("product_images").select("id,sort_order")
+        .eq("product_id",Number(productId)).order("sort_order",{ascending:true}).order("id",{ascending:true});
+    if(error){showMessage("Unable to read gallery order: "+error.message);return;}
+    const rows=data||[], target=index+direction;
+    if(target<0||target>=rows.length)return;
+    const a=rows[index],b=rows[target];
+    const {error:updateA}=await supabaseClient.from("product_images").update({sort_order:Number(b.sort_order)}).eq("id",a.id).eq("product_id",Number(productId));
+    if(updateA){showMessage("Unable to reorder image: "+updateA.message);return;}
+    const {error:updateB}=await supabaseClient.from("product_images").update({sort_order:Number(a.sort_order)}).eq("id",b.id).eq("product_id",Number(productId));
+    if(updateB){showMessage("Image order update incomplete. Refresh and review gallery order: "+updateB.message);return;}
+    await loadProductGallery(productId);
+}
+
+async function setGalleryImageAsMain(productId,imageId,imageUrl){
+    if(!currentUser||currentUser.id!==ADMIN_USER_ID){showMessage("Admin access required.");return;}
+    if(!confirm("Set this gallery image as the main product image? The current main image will be kept in the gallery."))return;
+    const {data:product,error:productError}=await supabaseClient.from("products").select("image").eq("id",Number(productId)).single();
+    if(productError){showMessage("Unable to load current main image: "+productError.message);return;}
+    const oldMain=product?.image||"";
+    const {error:galleryError}=await supabaseClient.from("product_images").update({image_url:oldMain}).eq("id",Number(imageId)).eq("product_id",Number(productId));
+    if(galleryError){showMessage("Unable to swap gallery image: "+galleryError.message);return;}
+    const {error:updateError}=await supabaseClient.from("products").update({image:imageUrl}).eq("id",Number(productId));
+    if(updateError){
+        await supabaseClient.from("product_images").update({image_url:imageUrl}).eq("id",Number(imageId)).eq("product_id",Number(productId));
+        showMessage("Unable to set main image: "+updateError.message);return;
+    }
+    const mainInput=document.getElementById("product-image");if(mainInput)mainInput.value=imageUrl;
+    showMessage("Main product image updated. Previous main image retained in gallery.","success");
+    await loadProductGallery(productId);await loadProducts();
 }
 
 async function deleteProductGalleryImage(imageId,productId){
@@ -1119,6 +1145,14 @@ return text.includes(searchText);
 }));
 });
 
+// Dynamic specifications editor stores sections in products.specifications_json.
+function escapeSpecEditorText(value){return String(value??"").replace(/[&<>\"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'\"':"&quot;","'":"&#39;"}[ch]));}
+function readSpecificationEditor(){const sections=[];document.querySelectorAll("#specification-editor .spec-category-card").forEach(card=>{const category=card.querySelector(".spec-category-name")?.value.trim()||"";const items=[];card.querySelectorAll(".spec-row-editor").forEach(row=>{const name=row.querySelector(".spec-row-name")?.value.trim()||"";const value=row.querySelector(".spec-row-value")?.value.trim()||"";if(name||value)items.push({name,value});});if(category||items.length)sections.push({category,items});});return sections;}
+function addSpecificationRow(container,name="",value=""){const row=document.createElement("div");row.className="spec-row-editor";row.innerHTML=`<input class="spec-row-name" placeholder="Specification name" value="${escapeSpecEditorText(name)}"><input class="spec-row-value" placeholder="Specification value" value="${escapeSpecEditorText(value)}"><button type="button" class="remove-spec-row">Remove</button>`;row.querySelector(".remove-spec-row").addEventListener("click",()=>row.remove());container.appendChild(row);}
+function renderSpecificationEditor(sections=[]){const editor=document.getElementById("specification-editor");if(!editor)return;editor.innerHTML="";(Array.isArray(sections)?sections:[]).forEach(section=>{const card=document.createElement("div");card.className="spec-category-card";card.innerHTML=`<div class="spec-category-header"><input class="spec-category-name" placeholder="Category name (e.g. General)" value="${escapeSpecEditorText(section.category)}"><button type="button" class="remove-spec-category">Delete Category</button></div><div class="spec-rows"></div><button type="button" class="add-spec-row">+ Add Specification</button>`;const rows=card.querySelector(".spec-rows");(Array.isArray(section.items)?section.items:[]).forEach(item=>addSpecificationRow(rows,item.name,item.value));card.querySelector(".add-spec-row").addEventListener("click",()=>addSpecificationRow(rows));card.querySelector(".remove-spec-category").addEventListener("click",()=>card.remove());editor.appendChild(card);});}
+document.getElementById("add-spec-category-btn")?.addEventListener("click",()=>{const sections=readSpecificationEditor();sections.push({category:"",items:[{name:"",value:""}]});renderSpecificationEditor(sections);});
+renderSpecificationEditor([{category:"",items:[{name:"",value:""}]}]);
+
 document.getElementById("product-form").addEventListener("submit",async function(event){
 event.preventDefault();
 
@@ -1139,6 +1173,10 @@ const existingImage=document.getElementById("product-image").value.trim();
 const brand=document.getElementById("product-brand").value.trim();
 const model=document.getElementById("product-model").value.trim();
 const warranty=document.getElementById("product-warranty").value.trim();
+const warrantySummary=document.getElementById("product-warranty-summary").value.trim();
+const warrantyCovered=document.getElementById("product-warranty-covered").value.trim();
+const warrantyNotCovered=document.getElementById("product-warranty-not-covered").value.trim();
+const warrantyServiceType=document.getElementById("product-warranty-service-type").value.trim();
 const deliveryDays=document.getElementById("product-delivery-days").value.trim();
 const shippingCharge=Number(document.getElementById("product-shipping-charge").value||0);
 const freeDelivery=document.getElementById("product-free-delivery").value==="true";
@@ -1188,6 +1226,10 @@ try {
         brand,
         model,
         warranty,
+        warranty_summary: warrantySummary,
+        warranty_covered: warrantyCovered,
+        warranty_not_covered: warrantyNotCovered,
+        warranty_service_type: warrantyServiceType,
         delivery_days: deliveryDays,
         shipping_charge: shippingCharge,
         free_delivery: freeDelivery,
@@ -1197,6 +1239,7 @@ try {
         badge_type: badgeType,
         description,
         specs,
+        specifications_json: readSpecificationEditor(),
         highlights,
         product_details: productDetails,
         specification_pdf_url: specPdfUrl,
@@ -1286,6 +1329,10 @@ document.getElementById("product-image").value=product.image||"";
 document.getElementById("product-brand").value=product.brand||"";
 document.getElementById("product-model").value=product.model||"";
 document.getElementById("product-warranty").value=product.warranty||"";
+document.getElementById("product-warranty-summary").value=product.warranty_summary||product.warranty||"";
+document.getElementById("product-warranty-covered").value=product.warranty_covered||"";
+document.getElementById("product-warranty-not-covered").value=product.warranty_not_covered||"";
+document.getElementById("product-warranty-service-type").value=product.warranty_service_type||"";
 document.getElementById("product-delivery-days").value=product.delivery_days||"";
 document.getElementById("product-shipping-charge").value=product.shipping_charge??0;
 document.getElementById("product-free-delivery").value=product.free_delivery===false?"false":"true";
@@ -1295,6 +1342,7 @@ document.getElementById("product-return-days").value=product.return_days??0;
 document.getElementById("product-badge-type").value=product.badge_type||"";
 document.getElementById("product-description").value=product.description||"";
 document.getElementById("product-specs").value=product.specs||"";
+renderSpecificationEditor(Array.isArray(product.specifications_json)?product.specifications_json:[{category:"",items:[{name:"",value:""}]}]);
 document.getElementById("product-highlights").value=product.highlights||"";
 document.getElementById("product-details").value=product.product_details||"";
 document.getElementById("product-spec-pdf").value=product.specification_pdf_url||"";
@@ -1336,6 +1384,7 @@ await loadProducts();
 
 function resetProductForm(){
 document.getElementById("product-form").reset();
+renderSpecificationEditor([{category:"",items:[{name:"",value:""}]}]);
 document.getElementById("product-id").value="";
 document.getElementById("product-image").value="";
 document.getElementById("product-stock").value="0";
@@ -1345,6 +1394,10 @@ document.getElementById("product-free-delivery").value="true";
 document.getElementById("product-cod").value="true";
 document.getElementById("product-partial-cod").value="false";
 document.getElementById("product-return-days").value="0";
+document.getElementById("product-warranty-summary").value="";
+document.getElementById("product-warranty-covered").value="";
+document.getElementById("product-warranty-not-covered").value="";
+document.getElementById("product-warranty-service-type").value="";
 document.getElementById("add-product-btn").textContent="Add Product";
 document.getElementById("cancel-edit-btn").style.display="none";
 document.getElementById("image-preview").textContent="No new image selected.";
